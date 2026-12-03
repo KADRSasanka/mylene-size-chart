@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mylene · Size Chart Studio</title>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="controls">
+        <section class="card">
+          <h1>Mylene · Size Chart Studio</h1>
+          <p class="hint">Edit on the left, preview on the right, export a PNG for Facebook or Instagram.</p>
+        </section>
+
+        <section class="card">
+          <h2>Text</h2>
+          <label>Brand<input type="text" data-k="brand" /></label>
+          <label>Cloth name<input type="text" data-k="title" /></label>
+          <div class="row2">
+            <label>Price line<input type="text" data-k="price" /></label>
+            <label>Note<input type="text" data-k="note" /></label>
+          </div>
+          <div class="row2">
+            <label>Font
+              <select data-k="font">
+                <option>Poppins</option>
+                <option>Montserrat</option>
+                <option>Playfair Display</option>
+                <option>Arial</option>
+              </select>
+            </label>
+            <label>Text colour<input type="color" data-k="textColor" /></label>
+          </div>
+          <label>Title size <output data-for="titleSize"></output>
+            <input type="range" min="30" max="110" data-k="titleSize" />
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>Table</h2>
+          <label>Start from a template
+            <select id="template"><option value="">Choose…</option></select>
+          </label>
+          <div class="scroll"><table id="grid" class="grid"></table></div>
+          <div class="btns">
+            <button type="button" id="add-row">+ Row</button>
+            <button type="button" id="add-col">+ Size column</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Background</h2>
+          <div class="btns">
+            <button type="button" id="bg-pick">Replace image…</button>
+            <button type="button" id="bg-clear">Remove</button>
+          </div>
+          <input type="file" id="bg-file" accept="image/*" hidden />
+          <label>Opacity <output data-for="opacity"></output>%
+            <input type="range" min="10" max="100" data-k="opacity" />
+          </label>
+          <label>Zoom <output data-for="bgZoom"></output>×
+            <input type="range" min="1" max="3" step="0.05" data-k="bgZoom" />
+          </label>
+          <div class="row2">
+            <label>Shift left/right<input type="range" min="0" max="100" data-k="bgX" /></label>
+            <label>Shift up/down<input type="range" min="0" max="100" data-k="bgY" /></label>
+          </div>
+          <label>Colour behind image<input type="color" data-k="base" /></label>
+        </section>
+
+        <section class="card">
+          <h2>Glass table</h2>
+          <label>Blur <output data-for="blur"></output>
+            <input type="range" min="0" max="50" data-k="blur" />
+          </label>
+          <label>Darkness (contrast) <output data-for="glass"></output>%
+            <input type="range" min="20" max="90" data-k="glass" />
+          </label>
+          <label>Corner radius <output data-for="radius"></output>
+            <input type="range" min="0" max="60" data-k="radius" />
+          </label>
+          <label>Glass tint<input type="color" data-k="glassColor" /></label>
+        </section>
+
+        <section class="card">
+          <h2>Export</h2>
+          <div class="row2">
+            <label>Canvas
+              <select data-k="ratio">
+                <option value="1080x1350">Portrait 4:5 · 1080×1350</option>
+                <option value="1080x1080">Square 1:1 · 1080×1080</option>
+                <option value="1080x1920">Story 9:16 · 1080×1920</option>
+              </select>
+            </label>
+            <label>Quality
+              <select id="scale">
+                <option value="1">Standard (1×)</option>
+                <option value="2">High-res (2×)</option>
+              </select>
+            </label>
+          </div>
+          <button type="button" id="download" class="primary">Download PNG</button>
+          <div class="btns">
+            <button type="button" id="copy">Copy image</button>
+            <button type="button" id="json-save">Save chart (.json)</button>
+            <button type="button" id="json-load">Load chart…</button>
+            <button type="button" id="reset">Reset</button>
+          </div>
+          <input type="file" id="json-file" accept="application/json,.json" hidden />
+        </section>
+      </aside>
+
+      <main id="stage" class="stage">
+        <canvas id="preview" aria-label="Size chart preview"></canvas>
+        <p class="hint">Drag and drop a photo onto the preview to use it as the background.</p>
+      </main>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
