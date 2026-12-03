@@ -3,23 +3,23 @@ import { FONTS, RATIOS, type ChartState } from './types';
 export const DEFAULTS: ChartState = {
   brand: 'Mylene',
   title: 'Square Neck Top',
-  price: 'LKR.1400/-',
+  price: 'LKR 1400/-',
   note: 'All measurements in inches',
   font: 'Poppins',
   titleSize: 64,
-  textColor: '#1f1a1c',
+  textColor: '#443b3f',
   cols: ['S', 'M', 'L', 'XL'],
   rows: [
     ['Bust', '30', '32', '34', '36'],
     ['Length', '14.5', '14.5', '15', '15'],
   ],
-  opacity: 48,
+  opacity: 50,
   base: '#ffffff',
   bgZoom: 1,
   bgX: 50,
   bgY: 50,
-  blur: 18,
-  glass: 58,
+  blur: 5,
+  glass: 45,
   glassColor: '#101014',
   radius: 28,
   ratio: '1080x1350',
@@ -72,7 +72,7 @@ export const TEMPLATES: Record<string, Template> = {
 };
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
-const KEY = 'mylene-size-chart:v2';
+const KEY = 'mylene-size-chart:v3';
 
 /** Merge untrusted JSON into a valid ChartState (used for localStorage and JSON import). */
 export function sanitize(raw: unknown): ChartState {

@@ -6,7 +6,8 @@ import '@fontsource/playfair-display/latin-400.css';
 import '@fontsource/playfair-display/latin-600.css';
 import './style.css';
 
-import { forgetImage, imageFromFile, restoreImage } from './bg';
+import defaultBgUrl from './assets/default-bg.png';
+import { forgetImage, imageFromFile, loadImage, restoreImage } from './bg';
 import { createEditor } from './editor';
 import { renderChart } from './render';
 import { sanitize, Store } from './state';
@@ -154,14 +155,17 @@ jsonInput.addEventListener('change', async () => {
 $('#reset').addEventListener('click', () => {
   if (!confirm('Reset everything to the defaults?')) return;
   store.reset();
-  bg = null;
   forgetImage();
+  void useDefaultBg();
   editor.syncAll();
 });
 
 // ---------- boot ----------
-void restoreImage().then((img) => {
-  bg = img;
-  schedule();
-});
+const useDefaultBg = (): Promise<void> =>
+  loadImage(defaultBgUrl).then(
+    (img) => { bg = img; schedule(); },
+    () => { bg = null; schedule(); },
+  );
+
+void restoreImage().then((img) => (img ? ((bg = img), schedule()) : useDefaultBg()));
 schedule();
