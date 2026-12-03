@@ -53,11 +53,12 @@ body {
 }
 .logo {
   flex: none;
-  width: 76px;
-  height: 76px;
+  width: 75px;
+  height: 75px;
   border-radius: 50%;
   object-fit: cover;
-  border: 5px solid var(--accent);
+  border: none;
+  /*border: 5px solid var(--accent);*/
   background: #fff;
 }
 h1 { font-size: 18px; margin: 0 0 4px; }
