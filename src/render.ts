@@ -13,9 +13,6 @@ const rgba = (hex: string, a: number): string => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
 
-/** Brand navy used for the logo ring (sampled from the Mylene monogram). */
-const RING_COLOR = '#233344';
-
 export interface Logos {
   icon: BgImage | null;
   wordmark: BgImage | null;
