@@ -47,14 +47,21 @@ export function createEditor(store: Store): { syncAll: () => void } {
 
   function syncFields(): void {
     const s = store.state as unknown as Record<string, unknown>;
-    for (const el of fields) el.value = String(s[el.dataset.k ?? '']);
+    for (const el of fields) {
+      const v = s[el.dataset.k ?? ''];
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = Boolean(v);
+      else el.value = String(v);
+    }
     for (const o of outputs) o.textContent = String(s[o.dataset.for ?? '']);
   }
 
   for (const el of fields) {
     el.addEventListener('input', () => {
       const key = el.dataset.k as FieldKey;
-      const value = NUMERIC.has(key) ? Number(el.value) : el.value;
+      const value =
+        el instanceof HTMLInputElement && el.type === 'checkbox'
+          ? el.checked
+          : NUMERIC.has(key) ? Number(el.value) : el.value;
       store.patch({ [key]: value } as Partial<ChartState>);
       const out = outputs.find((o) => o.dataset.for === key);
       if (out) out.textContent = el.value;

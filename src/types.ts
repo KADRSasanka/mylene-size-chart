@@ -7,6 +7,7 @@ export const RATIOS: readonly Ratio[] = ['1080x1350', '1080x1080', '1080x1920'];
 export interface ChartState {
   // text
   brand: string;
+  showLogo: boolean;
   title: string;
   price: string;
   note: string;

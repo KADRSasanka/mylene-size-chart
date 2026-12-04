@@ -7,9 +7,12 @@ import '@fontsource/playfair-display/latin-600.css';
 import './style.css';
 
 import defaultBgUrl from './assets/default-bg.png';
-import { forgetImage, imageFromFile, loadImage, restoreImage } from './bg';
+import iconUrl from './assets/logoIcon.png';
+import wordmarkUrl from './assets/wordmark.png';
+
+import { forgetImage, imageFromFile, loadImage, restoreImage, trimImage } from './bg';
 import { createEditor } from './editor';
-import { renderChart } from './render';
+import { renderChart, type Logos } from './render';
 import { sanitize, Store } from './state';
 import type { BgImage } from './types';
 
@@ -22,6 +25,7 @@ const $ = <T extends HTMLElement>(sel: string): T => {
 const store = new Store();
 const canvas = $<HTMLCanvasElement>('#preview');
 let bg: BgImage | null = null;
+const logos: Logos = { icon: null, wordmark: null };
 
 // ---------- rendering ----------
 const fontsRequested = new Set<string>();
@@ -30,7 +34,7 @@ let frame = 0;
 function draw(): void {
   frame = 0;
   const { font } = store.state;
-  renderChart(canvas, store.state, bg);
+  renderChart(canvas, store.state, bg, 1, logos);      // inside draw()
   if (!fontsRequested.has(font)) {
     // draw once with the fallback, then redraw as soon as the web font is ready
     fontsRequested.add(font);
@@ -72,7 +76,7 @@ const slug = (t: string): string =>
 function exportPng(): Promise<Blob> {
   const scale = Number($<HTMLSelectElement>('#scale').value) || 1;
   const off = document.createElement('canvas');
-  renderChart(off, store.state, bg, scale);
+  renderChart(off, store.state, bg, scale, logos);     // inside exportPng()
   return new Promise((resolve, reject) =>
     off.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png'),
   );
@@ -161,11 +165,20 @@ $('#reset').addEventListener('click', () => {
 });
 
 // ---------- boot ----------
-const useDefaultBg = (): Promise<void> =>
-  loadImage(defaultBgUrl).then(
+function useDefaultBg(): Promise<void> {
+  bg = null;
+  if (!defaultBgUrl) return Promise.resolve(schedule());
+  return loadImage(defaultBgUrl).then(
     (img) => { bg = img; schedule(); },
-    () => { bg = null; schedule(); },
+    () => schedule(),
   );
+}
 
+void loadImage(iconUrl)
+  .then(trimImage)
+  .then((img) => { logos.icon = img; schedule(); }, () => undefined);
+void loadImage(wordmarkUrl)
+  .then(trimImage)
+  .then((img) => { logos.wordmark = img; schedule(); }, () => undefined);
 void restoreImage().then((img) => (img ? ((bg = img), schedule()) : useDefaultBg()));
 schedule();

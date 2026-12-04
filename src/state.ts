@@ -2,6 +2,7 @@ import { FONTS, RATIOS, type ChartState } from './types';
 
 export const DEFAULTS: ChartState = {
   brand: 'Mylene',
+  showLogo: true,
   title: 'Square Neck Top',
   price: 'LKR 1400/-',
   note: 'All measurements in inches',

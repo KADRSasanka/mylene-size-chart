@@ -13,30 +13,40 @@ const rgba = (hex: string, a: number): string => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
 
-export interface Layout {
-  W: number;
-  H: number;
-  top: number;
-  x0: number;
-  ty: number;
-  tableW: number;
-  tableH: number;
-  rh: number;
-  lw: number;
-  cw: number;
+/** Brand navy used for the logo ring (sampled from the Mylene monogram). */
+const RING_COLOR = '#233344';
+
+export interface Logos {
+  icon: BgImage | null;
+  wordmark: BgImage | null;
 }
 
-export function computeLayout(s: ChartState): Layout {
+export interface Layout {
+  W: number; 
+  H: number; 
+  top: number; 
+  x0: number; 
+  ty: number;
+  tableW: number; 
+  tableH: number; 
+  rh: number; 
+  lw: number; 
+  cw: number;
+  dy: number; // extra header height when the logo is shown
+}
+
+export function computeLayout(s: ChartState, hasLogo = false): Layout {
   const [W, H] = s.ratio.split('x').map(Number) as [number, number];
+  const dy = hasLogo ? 140 : 0;
   const nR = s.rows.length + 1;
-  const rh = Math.min(112, (H - 560) / nR);
+  const rh = Math.min(112, (H - 560 - dy) / nR);
   const tableH = nR * rh;
   const tableW = W - 180;
-  const blockH = 250 + tableH + 150;
+  const blockH = 250 + dy + tableH + 150;
   const top = Math.max(60, (H - blockH) / 2);
   const nC = s.cols.length;
   const lw = tableW * (nC > 5 ? 0.24 : 0.3);
-  return { W, H, top, x0: 90, ty: top + 250, tableW, tableH, rh, lw, cw: (tableW - lw) / nC };
+  return { W, H, top, x0: 90, ty: top + 250 + dy, tableW, tableH, rh, lw, cw: (tableW - lw) / nC, dy };
 }
 
 function drawBackground(c: Ctx, s: ChartState, bg: BgImage | null, W: number, H: number): void {
@@ -106,25 +116,46 @@ export function renderChart(
   s: ChartState,
   bg: BgImage | null,
   scale = 1,
+  logos: Logos = { icon: null, wordmark: null },
 ): void {
-  const L = computeLayout(s);
+  const showIcon = s.showLogo && logos.icon !== null;
+  const L = computeLayout(s, showIcon);
   canvas.width = Math.round(L.W * scale);
   canvas.height = Math.round(L.H * scale);
   const c = canvas.getContext('2d') as Ctx | null;
   if (!c) return;
   c.setTransform(scale, 0, 0, scale, 0, 0);
-  const { W, H, top, x0, ty, tableW, tableH, rh, lw, cw } = L;
+  const { W, H, top, x0, ty, tableW, tableH, rh, lw, cw, dy } = L;
 
   drawBackground(c, s, bg, W, H);
 
-  // ---- heading: brand + cloth name ----
+    // ---- heading: logo + wordmark + cloth name ----
   c.textAlign = 'center';
   c.textBaseline = 'alphabetic';
   c.fillStyle = s.textColor;
-  c.globalAlpha = 0.75;
-  c.font = fontStr(s, 400, 28);
-  spaced(c, s.brand.toUpperCase(), W / 2, top + 40, 10);
-  c.globalAlpha = 1;
+  if (showIcon && logos.icon) {
+    // transparent icon logo: no ring, no background
+    const R = 50; // half of the icon box (120px)
+    const fit = Math.min((R * 2) / logos.icon.naturalWidth, (R * 2) / logos.icon.naturalHeight);
+    const iw = logos.icon.naturalWidth * fit;
+    const ih = logos.icon.naturalHeight * fit;
+    c.drawImage(logos.icon, (W - iw) / 2, top + R - ih / 2, iw, ih);
+
+    // wordmark image under the icon (falls back to the brand text)
+    if (logos.wordmark) {
+      const h = 46;
+      const w = (logos.wordmark.naturalWidth / logos.wordmark.naturalHeight) * h;
+      c.drawImage(logos.wordmark, (W - w) / 2, top + 2 * R + 20, w, h);
+    } else {
+      c.font = fontStr(s, 400, 28);
+      spaced(c, s.brand.toUpperCase(), W / 2, top + 2 * R + 50, 10);
+    }
+  } else {
+    c.globalAlpha = 0.75;
+    c.font = fontStr(s, 400, 28);
+    spaced(c, s.brand.toUpperCase(), W / 2, top + 40, 10);
+    c.globalAlpha = 1;
+  }
 
   const title = s.title.toUpperCase();
   let fs = s.titleSize;
@@ -133,7 +164,7 @@ export function renderChart(
     fs -= 2;
     c.font = fontStr(s, 600, fs);
   }
-  spaced(c, title, W / 2, top + 140 + fs * 0.2, 3);
+  spaced(c, title, W / 2, top + 140 + dy + fs * 0.2, 3);
 
   // ---- glass panel ----
   c.save();
