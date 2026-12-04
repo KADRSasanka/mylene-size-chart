@@ -32,6 +32,9 @@ export interface Layout {
   dy: number; // extra header height when the logo is shown
 }
 
+const HEADER = 215; // distance from the top of the header block to the table (was 250)
+                    // Don't go much below 190
+
 export function computeLayout(s: ChartState, hasLogo = false): Layout {
   const [W, H] = s.ratio.split('x').map(Number) as [number, number];
   const dy = hasLogo ? 140 : 0;
@@ -39,11 +42,11 @@ export function computeLayout(s: ChartState, hasLogo = false): Layout {
   const rh = Math.min(112, (H - 560 - dy) / nR);
   const tableH = nR * rh;
   const tableW = W - 180;
-  const blockH = 250 + dy + tableH + 150;
+  const blockH = HEADER + dy + tableH + 150;
   const top = Math.max(60, (H - blockH) / 2);
   const nC = s.cols.length;
   const lw = tableW * (nC > 5 ? 0.24 : 0.3);
-  return { W, H, top, x0: 90, ty: top + 250 + dy, tableW, tableH, rh, lw, cw: (tableW - lw) / nC, dy };
+  return { W, H, top, x0: 90, ty: top + HEADER + dy, tableW, tableH, rh, lw, cw: (tableW - lw) / nC, dy };
 }
 
 function drawBackground(c: Ctx, s: ChartState, bg: BgImage | null, W: number, H: number): void {
