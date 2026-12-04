@@ -11,10 +11,10 @@ export const DEFAULTS: ChartState = {
   textColor: '#443b3f',
   cols: ['S', 'M', 'L', 'XL'],
   rows: [
-    ['Bust', '30', '32', '34', '36'],
-    ['Length', '14.5', '14.5', '15', '15'],
+    ['Bust', '32', '36', '40', '44'],
+    ['Length', '20', '20', '21', '21'],
   ],
-  opacity: 50,
+  opacity: 65,
   base: '#ffffff',
   bgZoom: 1,
   bgX: 50,
@@ -37,8 +37,8 @@ export const TEMPLATES: Record<string, Template> = {
     label: 'Top / Blouse',
     cols: ['S', 'M', 'L', 'XL'],
     rows: [
-      ['Bust', '30', '32', '34', '36'],
-      ['Length', '14.5', '14.5', '15', '15'],
+      ['Bust', '32', '36', '40', '44'],
+      ['Length', '20', '20', '21', '21'],
     ],
   },
   fulltop: {
