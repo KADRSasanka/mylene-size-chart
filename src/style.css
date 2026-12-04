@@ -58,8 +58,8 @@ body {
   border-radius: 50%;
   object-fit: cover;
   border: none;
-  /*border: 5px solid var(--accent);*/
-  background: #fff;
+  /*border: 5px solid var(--accent);
+  background: #fff;*/
 }
 h1 { font-size: 18px; margin: 0 0 4px; }
 h2 { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); margin: 0 0 8px; }
